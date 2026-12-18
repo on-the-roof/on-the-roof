@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>On the Roof - Wind over West Lake</title>
+  <link rel="canonical" href="https://ontheroof.me/">
+  <meta name="description" content="Keeping a roof. Still building. A small rooftop above Hangzhou's West Lake, under the same sky as the lake right now — sun, rain, mist and the odd snow through four seasons. A cat lives here, and a few songs were made here.">
+  <meta name="author" content="@roofkeeper">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#2b7ce0">
+
+  <!-- Open Graph（微信 / Slack / Telegram / Facebook 等全渠道分享卡片） -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="On the Roof">
+  <meta property="og:title" content="On the Roof - Wind over West Lake">
+  <meta property="og:description" content="Keeping a roof. Still building. A small rooftop above Hangzhou's West Lake, under the same sky as the lake right now — sun, rain, mist and the odd snow through four seasons. A cat lives here, and a few songs were made here.">
+  <meta property="og:url" content="https://ontheroof.me/">
+  <meta property="og:image" content="https://ontheroof.me/assets/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="On the Roof — a rooftop overlooking Hangzhou's West Lake.">
+  <meta property="og:locale" content="en_US">
+
+  <!-- X / Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@roofkeeper">
+  <meta name="twitter:creator" content="@roofkeeper">
+  <meta name="twitter:title" content="On the Roof - Wind over West Lake">
+  <meta name="twitter:description" content="Keeping a roof. Still building. A small rooftop above Hangzhou's West Lake, under the same sky as the lake right now — sun, rain, mist and the odd snow through four seasons. A cat lives here, and a few songs were made here.">
+  <meta name="twitter:image" content="https://ontheroof.me/assets/og-cover.jpg">
+  <meta name="twitter:image:alt" content="On the Roof — a rooftop overlooking Hangzhou's West Lake.">
+
+  <link rel="preload" href="assets/plants/ginkgo-pure.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/scene/westlake-hills-2x.webp?v=3" as="image">
+  <link rel="preload" href="assets/scene/beishan-camphor-sheet.webp?v=1" as="image">
+  <link rel="preload" href="assets/fonts/jost-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jost-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles/main.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "On the Roof",
+    "url": "https://ontheroof.me/",
+    "inLanguage": "en",
+    "keywords": "West Lake, Hangzhou, West Lake scenery, Leifeng Pagoda, Broken Bridge, Baoshi Hill, four seasons, live weather, rooftop, music",
+    "about": {
+      "@type": "TouristAttraction",
+      "name": "West Lake",
+      "address": { "@type": "PostalAddress", "addressLocality": "Hangzhou", "addressCountry": "CN" },
+      "sameAs": ["https://en.wikipedia.org/wiki/West_Lake"]
+    },
+    "description": "Keeping a roof. Still building. A small rooftop above Hangzhou's West Lake, under the same sky as the lake right now — sun, rain, mist and the odd snow through four seasons. A cat lives here, and a few songs were made here.",
+    "author": {
+      "@type": "Person",
+      "name": "roofkeeper",
+      "url": "https://x.com/roofkeeper",
+      "sameAs": [
+        "https://x.com/roofkeeper"
+      ]
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="world-stage" id="worldStage" aria-hidden="true">
+    <canvas id="sky-gl" aria-hidden="true"></canvas>
+    <div class="sky-veil" aria-hidden="true"></div>
+    <canvas id="far-canvas" class="layer-canvas" aria-hidden="true"></canvas>
+    <canvas id="mid-canvas" class="layer-canvas" aria-hidden="true"></canvas>
+    <canvas id="near-canvas" class="layer-canvas" aria-hidden="true"></canvas>
+    <canvas id="litter-canvas" class="layer-canvas" aria-hidden="true"></canvas>
+    <canvas id="roof-canvas" aria-hidden="true"></canvas>
+    <canvas id="atmo-canvas" aria-hidden="true"></canvas>
+    <div id="world-mist-veil" aria-hidden="true"></div>
+  </div>
+  <!-- 暂关闭全屏胶片噪点（夜间暗部会放大成明显彩噪；需要纸纹质感时取消下方注释即可恢复） -->
+  <!-- <div class="film-grain" aria-hidden="true"></div> -->
+
+  <div id="floor-interact" title="">
+    <button id="yarn-ball-hit" type="button" aria-label="Roll the yarn ball" hidden></button>
+  </div>
+
+  <main class="stage-ui">
+    <header class="stage-header">
+      <h1 class="site-mark">
+        <button id="btnAbout" type="button" aria-label="About On the Roof" aria-haspopup="dialog" aria-controls="aboutRoof">
+          On the Roof
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor">
+            <circle cx="8" cy="8" r="6.6"/><path d="M8 7.2v4" stroke-linecap="round" stroke-width="1.25"/>
+            <circle cx="8" cy="4.8" r=".8" stroke="none" fill="currentColor"/>
+          </svg>
+        </button>
+      </h1>
+      <button class="frame__bgm" id="btnSound" type="button" data-bgm-state="waiting" aria-label="Ambient sound" aria-pressed="false" title="Sound Off">
+        <span class="bgm-bars" aria-hidden="true"><span class="bgm-bar"></span><span class="bgm-bar"></span><span class="bgm-bar"></span><span class="bgm-bar"></span></span>
+      </button>
+    </header>
+
+    <section class="hero" id="hero">
+      <p class="hero-line">Keeping a roof. Still building.</p>
+      <div class="meteo-line" id="meteoLine">
+        <span>West Lake · Hangzhou</span>
+        <span id="roofClock"><span id="clockH"></span><span class="clock-colon">:</span><span id="clockM"></span></span>
+        <span id="liveWeather" hidden><span id="liveCondition"></span> <span id="liveTemperature"></span></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- 独立选碟层（背景世界缓缓退后，极简空气感 CD 长廊浮现于黄金偏中） -->
+  <section class="disc-shelf" id="discShelf" aria-label="CD Gallery" aria-hidden="true">
+    <div class="disc-shelf-inner">
+      <div class="disc-shelf-track" id="discShelfTrack"></div>
+      <div class="disc-rail" id="discRail" role="scrollbar" aria-controls="discShelfTrack" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Browse CDs" tabindex="0" hidden>
+        <div class="disc-rail-track">
+          <div class="disc-rail-thumb" id="discRailThumb"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 左下角 CD 音乐入口（吸入式透明迷你 CD 机胶囊，?cd=1 可切回极简裸盘对照） -->
+  <div class="corner-disc style-pill" id="cornerDisc">
+    <button class="disc-hint" id="discHint" type="button" lang="en" aria-label="Stay for a song. Open CD gallery" aria-controls="discShelf" hidden>
+      <span class="bgm-bars" aria-hidden="true"><span class="bgm-bar"></span><span class="bgm-bar"></span><span class="bgm-bar"></span><span class="bgm-bar"></span></span>
+      <span>Stay for a song.</span>
+    </button>
+    <div class="disc-list" id="discList" role="region" aria-label="Track list" aria-hidden="true">
+      <p class="disc-list-title" id="discListTitle"></p>
+      <ol class="disc-list-tracks" id="discListTracks"></ol>
+      <div class="disc-seek">
+        <span class="disc-seek-time" id="discSeekNow">0:00</span>
+        <input class="disc-seek-range" id="discSeek" type="range" min="0" max="168" step="0.25" value="0" aria-label="Seek">
+        <span class="disc-seek-time" id="discSeekEnd">0:00</span>
+      </div>
+      <div class="disc-list-touch">
+        <button class="disc-ctrl-btn" id="btnListPlayPause" type="button" aria-label="Pause">
+          <svg class="icon-pause" width="11" height="12" viewBox="0 0 9 10" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="2.2" height="8" rx="0.8"/><rect x="5.8" y="1" width="2.2" height="8" rx="0.8"/></svg>
+          <svg class="icon-play" width="11" height="12" viewBox="0 0 9 10" fill="currentColor" aria-hidden="true"><path d="M1.6 1.25c0-.45.49-.72.87-.49l5.7 3.75a.58.58 0 0 1 0 .98l-5.7 3.75a.57.57 0 0 1-.87-.49V1.25z"/></svg>
+        </button>
+        <button class="disc-ctrl-btn" id="btnListNext" type="button" aria-label="Next track">
+          <svg width="12" height="12" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M1.2 1.65c0-.42.46-.68.82-.45l4.45 3.35a.54.54 0 0 1 0 .9L2.02 8.8a.54.54 0 0 1-.82-.45V1.65z"/><rect x="7.4" y="1.4" width="1.5" height="7.2" rx="0.6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="disc-pill" id="discPill" data-state="idle">
+      <button class="disc-trigger" id="btnDisc" type="button" aria-expanded="false" aria-controls="discShelf" aria-pressed="false" aria-label="Open CD gallery" title="Listen">
+        <span class="disc-platter" id="discPlatter" aria-hidden="true">
+          <span class="disc-tray-empty"></span>
+          <span class="disc-idle-surface"></span>
+          <span class="disc-art"></span>
+          <span class="disc-sheen"></span>
+          <span class="disc-hub"></span>
+        </span>
+        <span class="disc-label-wrap">
+          <span class="disc-label" id="discLabel">Listen</span>
+        </span>
+      </button>
+      <div class="disc-controls" id="discControls" aria-hidden="true">
+        <div class="disc-controls-inner">
+          <button class="disc-ctrl-btn" id="btnDiscPlayPause" type="button" aria-label="Pause" title="Pause">
+            <svg class="icon-pause" width="9" height="10" viewBox="0 0 9 10" fill="currentColor" aria-hidden="true">
+              <rect x="1" y="1" width="2.2" height="8" rx="0.8"/>
+              <rect x="5.8" y="1" width="2.2" height="8" rx="0.8"/>
+            </svg>
+            <svg class="icon-play" width="9" height="10" viewBox="0 0 9 10" fill="currentColor" aria-hidden="true">
+              <path d="M1.6 1.25c0-.45.49-.72.87-.49l5.7 3.75a.58.58 0 0 1 0 .98l-5.7 3.75a.57.57 0 0 1-.87-.49V1.25z"/>
+            </svg>
+          </button>
+          <button class="disc-ctrl-btn" id="btnDiscNext" type="button" aria-label="Next track" title="Next track">
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
+              <path d="M1.2 1.65c0-.42.46-.68.82-.45l4.45 3.35a.54.54 0 0 1 0 .9L2.02 8.8a.54.54 0 0 1-.82-.45V1.65z"/>
+              <rect x="7.4" y="1.4" width="1.5" height="7.2" rx="0.6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <button class="disc-chevron-btn" id="btnDiscChevron" type="button" aria-controls="discList" aria-expanded="false" aria-label="Show track list" title="Show track list">
+        <svg class="disc-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+          <path d="M2.2 6.4L5 3.6L7.8 6.4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 右下角状态胶囊与氛围切换面板 -->
+  <div class="corner-lab" id="cornerLab">
+    <div class="env-drawer" id="envDrawer" role="region" aria-label="Atmosphere preview" inert>
+      <div class="drawer-reading">
+        <span id="dateText"></span>
+        <span id="meteoRest"></span>
+      </div>
+      <div class="drawer-group">
+        <span class="drawer-label" data-i18n="mode">Mode</span>
+        <div class="drawer-chips">
+          <button class="d-chip active" id="btnLive" data-i18n="live">Live</button>
+          <button class="d-chip" data-time="9.5" data-i18n="tMorning">Morning</button>
+          <button class="d-chip" data-time="sunset" data-i18n="tDusk">Sunset</button>
+          <button class="d-chip" data-time="20.6" data-i18n="tNight">Night</button>
+        </div>
+      </div>
+      <div class="drawer-group">
+        <div class="time-slider-wrap">
+          <div class="time-slider-top">
+            <span class="drawer-label" data-i18n="time">Time</span>
+            <span class="time-readout" id="timeSliderReadout">09:30</span>
+          </div>
+          <input class="time-range" id="timeSlider" type="range" min="0" max="24" step="0.05" value="9.5" aria-label="24-hour time slider">
+        </div>
+      </div>
+      <div class="drawer-group">
+        <span class="drawer-label" data-i18n="weather">Weather</span>
+        <div class="drawer-chips">
+          <button class="d-chip active" data-weather="clear" data-i18n="wClear">Clear</button>
+          <button class="d-chip" data-weather="cloudy" data-i18n="wCloudy">Cloudy</button>
+          <button class="d-chip" data-weather="fog" data-i18n="wFog">Mist</button>
+          <button class="d-chip" data-weather="rain" data-i18n="wRain">Rain</button>
+          <button class="d-chip" data-weather="snow" data-i18n="wSnow">Snow</button>
+        </div>
+      </div>
+      <div class="drawer-group" hidden>
+        <span class="drawer-label" data-i18n="season">Plant</span>
+        <div class="drawer-chips">
+          <button class="d-chip" data-season="sakura" data-i18n="sSakura">Sakura</button>
+          <button class="d-chip" data-season="hydrangea" data-i18n="sHydrangea">Hydrangea</button>
+          <button class="d-chip" data-season="plane" data-i18n="sPlane">Plane</button>
+          <button class="d-chip active" data-season="ginkgo" data-i18n="sGinkgo">Ginkgo</button>
+        </div>
+      </div>
+      <div class="drawer-group lab-only">
+        <span class="drawer-label" data-i18n="crowd">Crowd</span>
+        <div class="drawer-chips">
+          <button class="d-chip active" data-holiday="false" data-i18n="crowdNormal">Weekday</button>
+          <button class="d-chip" data-holiday="true" data-i18n="crowdHoliday">Holiday</button>
+        </div>
+      </div>
+      <div class="drawer-group lab-only">
+        <span class="drawer-label" data-i18n="catLab">Cat</span>
+        <div class="drawer-chips">
+          <button class="d-chip" id="btnCatLeap" type="button" data-i18n="catLeap">Leap Leaf</button>
+          <button class="d-chip" id="btnCatRoll" type="button" data-i18n="catRoll">Belly Roll</button>
+          <button class="d-chip" id="btnCatWatch" type="button" data-i18n="catWatch">Watch Lake</button>
+        </div>
+      </div>
+      <button class="view-toggle" type="button" id="btnView" aria-keyshortcuts="H">
+        <span>Just the view</span><span>Tap anywhere to return</span>
+      </button>
+      <div class="drawer-footer lab-only" aria-hidden="true">
+        <span class="drawer-hint"><kbd>C</kbd> Toggle panel</span>
+        <span class="drawer-hint"><kbd>Esc</kbd> Close</span>
+      </div>
+    </div>
+
+    <button class="status-pill" id="btnToggleDrawer" type="button" aria-expanded="false" aria-controls="envDrawer" aria-label="Toggle atmosphere panel" title="Atmosphere panel (C)">
+      <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+      <span class="status-label" id="statusLabel">Live</span>
+      <svg class="status-chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+        <path d="M2.2 6.4L5 3.6L7.8 6.4" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 天台介绍与唱片架同层，保留背后运行的世界和音乐。 -->
+  <dialog id="aboutRoof" aria-labelledby="aboutTitle">
+    <div class="about-sheet">
+      <header class="about-header">
+        <h2 id="aboutTitle">On the Roof</h2>
+        <div class="about-languages" role="group" aria-label="Language / 语言">
+          <button type="button" lang="en" aria-pressed="true" aria-label="English">EN</button>
+          <span aria-hidden="true">/</span>
+          <button type="button" lang="zh-CN" aria-pressed="false">中文</button>
+        </div>
+        <button id="closeAbout" type="button" aria-label="Close" autofocus>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="m3.5 3.5 11 11m0-11-11 11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+      <div class="about-pages">
+        <div class="about-copy about-reading" lang="zh-CN" tabindex="0" role="region" aria-labelledby="aboutTitle" inert>
+          <div class="about-column">
+            <section>
+              <h3>杭州，西湖边的一方天台。</h3>
+              <p>在杭州生活了二十年，忙忙碌碌了二十年，却很少有时间，坐下来好好看看这座城市。</p>
+              <p>现在闲了一些，可以做点喜欢的事，也可以什么都不做。</p>
+              <p>看看远山，听听风，等一艘小船慢慢划过西湖。</p>
+              <p>于是，误打误撞，有了这方天台。</p>
+            </section>
+            <section>
+              <h3>这里有自己的时间</h3>
+              <p>这里的时间和天气，与杭州同步。</p>
+              <p>太阳东升西落，月有阴晴圆缺。湖上的游船、堤上的行人，随着日子变得热闹或安静。</p>
+              <p>当然，你也可以拨动时间，回到清晨的第一缕阳光，或是为自己下一场雨。</p>
+              <p>天台上还住着一只白猫。它有自己的作息，喜欢晒太阳，偶尔也会趴在护栏上，望着西湖发呆。</p>
+              <p>如果它愿意，你可以摸摸它。</p>
+            </section>
+          </div>
+          <div class="about-column">
+            <section>
+              <h3>留下来，听首歌吧</h3>
+              <p>天台上有一台 CD 机，和一些喜欢的唱片。</p>
+              <p>其中有一张叫作《Tuesday at Ten》，是专门为这方天台创作的。五首曲子，五段不同的时光。播放的时候，眼前的西湖也会随着音乐，慢慢变换模样。</p>
+              <button type="button" class="about-listen" aria-controls="discShelf">
+                <img src="assets/covers/tuesday-at-ten.webp" alt="" width="56" height="56" loading="lazy">
+                <span>打开这张唱片 <span aria-hidden="true">↗</span></span>
+              </button>
+            </section>
+            <div class="about-ending">
+              <p>这方天台大概永远也不会完工。</p>
+              <p>以后还会陆陆续续添置一些东西，放一些最近在做的、喜欢的、觉得有意思的东西。</p>
+              <p class="about-invitation">门一直开着。<br>有空，就上来坐坐。</p>
+              <p class="about-signature" lang="en"><i>Keeping a roof. Still building.</i></p>
+            </div>
+          </div>
+        </div>
+        <div class="about-copy about-reading" lang="en" tabindex="0" role="region" aria-labelledby="aboutTitle">
+          <div class="about-column">
+            <section>
+              <h3>A rooftop above West Lake, Hangzhou</h3>
+              <p>I’ve lived in Hangzhou for twenty years. For most of them, I was too busy to sit down and really look at the city.</p>
+              <p>These days I’m a little less busy.</p>
+              <p>Sometimes I do the things I love. Sometimes I just look at the hills, listen to the wind and watch a little boat cross West Lake.</p>
+              <p>Somewhere along the way, quite by accident, this rooftop came to be.</p>
+            </section>
+            <section>
+              <h3>Time on the roof</h3>
+              <p>The clock keeps Hangzhou time. When it rains in the city, it rains here, too.</p>
+              <p>The sun rises and sets. The moon waxes and wanes. Boats come and go, and the crowds along the causeways ebb and flow.</p>
+              <p>You can also turn the clock back to first light, or make it rain just for you.</p>
+              <p>A white cat lives here, too. It keeps its own hours, soaking up the sun or gazing out at the lake from the railing.</p>
+              <p>If the cat’s in the mood, you can give it a little pat.</p>
+            </section>
+          </div>
+          <div class="about-column">
+            <section>
+              <h3>Stay for a song.</h3>
+              <p>There’s a CD player on the roof, along with a few favorite records.</p>
+              <p>One of them, <em>Tuesday at Ten</em>, was written for this rooftop. Five pieces, five moments in a day. As each one plays, the lake slowly changes before your eyes.</p>
+              <button type="button" class="about-listen" aria-controls="discShelf">
+                <img src="assets/covers/tuesday-at-ten.webp" alt="" width="56" height="56" loading="lazy">
+                <span>Open this CD <span aria-hidden="true">↗</span></span>
+              </button>
+            </section>
+            <div class="about-ending">
+              <p>This rooftop will probably never be finished.</p>
+              <p>Every so often, something new will find its way up here. Something I’ve been making, something I love, or simply something that caught my eye.</p>
+              <p class="about-invitation">The door is always open.<br>Come sit for a while, whenever you like.</p>
+              <p class="about-signature" lang="en"><i>Keeping a roof. Still building.</i></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <button id="exitView" type="button" aria-label="Show controls" aria-keyshortcuts="Escape H" hidden></button>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

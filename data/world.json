@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "note": "天台物件生长插槽配置（对齐 DESIGN.md 与 SITE_BIBLE.md 第五节）。当前为空舞台，后续接入便利店/工作台等子站物件时，只需在此登记坐标与透明图路径即可自动吃统一光照与投影。",
+  "camera": {
+    "fovHorizontalDeg": 92,
+    "floorTopFrac": 0.128,
+    "lakeTopFrac": 0.515,
+    "defaultYawDeg": 0,
+    "maxPanDeg": 18
+  },
+  "objects": []
+}
