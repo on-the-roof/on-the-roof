@@ -89,8 +89,8 @@ The comments in the code are in Chinese. A few refer to design notes that are no
 
 ## License
 
-- **Code** (everything outside `assets/`): MIT. See `LICENSE`.
-- **Artwork** (everything in `assets/`): all rights reserved. It is here so the site runs from a clone. Please do not reuse it. See `assets/LICENSE.md`.
+- **Code** (everything outside `assets/`): MIT. See `LICENSE`. The MIT License covers the code only.
+- **Artwork** (everything in `assets/`): all rights reserved, not covered by `LICENSE`. It is here so the site runs from a clone. Please do not reuse it. See `assets/LICENSE.md`.
 - **Fonts:** Jost and Cormorant Garamond, SIL Open Font License.
 
 ---
